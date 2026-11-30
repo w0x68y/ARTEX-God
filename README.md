@@ -106,6 +106,17 @@ cd ARTEX-God
 
 装好后打开 **http://localhost:8787**（首次进入 `/setup` 设置管理员密码）。
 
+### 可选：Web Basic Auth 前置验证
+
+如果需要在 ARTEX 登录页之前再加一层与 NoSecAI 类似的 HTTP Basic Auth，在可执行文件同级目录创建 `web_basic_auth.json`：
+
+```bash
+cp web_basic_auth.example.json web_basic_auth.json
+chmod 600 web_basic_auth.json
+```
+
+默认示例用户名和密码均为 `nosecai`，生产部署请按需修改。启用后，非 `/api/*` 页面、静态文件与前端路由必须携带正确 Basic 凭据，否则返回 401；`/api/*` 不受 Basic Auth 影响，仍走 ARTEX 自身 JWT 鉴权。删除该文件并重启可关闭前置验证。真实 `web_basic_auth.json` 已被 `.gitignore` 排除，不会随源码提交。
+
 远程 MCP 可在系统设置中选择 `http`（Streamable HTTP）或 `sse`（旧版 SSE）。
 旧版 SSE 服务通常使用 `GET /sse` 建立事件流，再通过服务返回的
 `/message?sessionId=...` 接收 JSON-RPC 请求；配置时将 URL 填为 `/sse`，请求头按

@@ -325,7 +325,8 @@ ON CONFLICT DO NOTHING`, r.kind, r.pattern, r.note); err != nil {
 // declares `mcps: ScopeSentry`, which only takes effect once it's made visible and
 // that MCP is enabled/configured.
 var builtinSkillVisibility = map[string][]string{
-	"api-recon": {"auto", "pentest", "worker"},
+	"api-recon":             {"auto", "pentest", "worker"},
+	"web-content-discovery": {"auto", "pentest", "worker"},
 	// IoT / 非 Web 协议测试 skill：默认绑给执行类 agent，与 api-recon 一致。
 	"mqtt-iov":      {"auto", "pentest", "worker"},
 	"satcom-recon":  {"auto", "pentest", "worker"},

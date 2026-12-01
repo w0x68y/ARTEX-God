@@ -54,7 +54,7 @@ dirsearch -u "$BASE_URL" \
   -w "$OUTDIR/discovery.txt" \
   -m GET -t 5 --timeout=8 --retries=0 \
   -i 200,201,204,301,302,307,308,401,403 \
-  -o "$OUTDIR/dirsearch.json" --format=json
+  -o "$OUTDIR/dirsearch.json" -O json
 ```
 
 没有 `dirsearch` 时可使用已有的 `ffuf`。`BASE_URL/FUZZ` 中的 `FUZZ` 必须保留为占位符：

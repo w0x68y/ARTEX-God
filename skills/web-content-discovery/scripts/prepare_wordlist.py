@@ -109,7 +109,8 @@ def main():
     rendered = json.dumps(stats, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if args.stats_output:
         args.stats_output.parent.mkdir(parents=True, exist_ok=True)
-        args.stats_output.write_text(rendered, encoding="utf-8", newline="\n")
+        with args.stats_output.open("w", encoding="utf-8", newline="\n") as output:
+            output.write(rendered)
     print(rendered, end="")
 
 

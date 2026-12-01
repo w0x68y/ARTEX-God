@@ -1,7 +1,7 @@
 ---
 name: web-content-discovery
 description: 对授权 Web 目标进行信息发现、目录枚举、隐藏路径、敏感文件、备份文件、管理入口及 API 文档探测时使用。内置 top1000_file.txt 路径词表，默认过滤查询参数中的利用载荷、路径穿越和主动执行端点，以低速 GET 发现并用响应基线核验结果；适合内容发现、敏感信息暴露排查与攻击面补充。
-compatibility: 需要 Python 3；使用目标环境已有的 dirsearch 或 ffuf。仅限明确授权的测试范围。
+compatibility: 需要 Python 3.8+；使用目标环境已有的 dirsearch 或 ffuf。仅限明确授权的测试范围。
 ---
 
 # Web 内容与敏感信息发现

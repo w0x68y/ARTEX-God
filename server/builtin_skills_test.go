@@ -2,8 +2,10 @@ package server
 
 import (
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -48,5 +50,73 @@ func TestWebContentDiscoverySkill(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "scripts", "prepare_wordlist.py")); err != nil {
 		t.Fatalf("候选过滤脚本不存在: %v", err)
+	}
+}
+
+func TestWebContentDiscoveryWordlistFilter(t *testing.T) {
+	python, err := exec.LookPath("python")
+	if err != nil {
+		python, err = exec.LookPath("python3")
+		if err != nil {
+			t.Skip("未安装 Python，跳过过滤脚本集成测试")
+		}
+	}
+	root := filepath.Join("..", "skills", "web-content-discovery")
+	out := t.TempDir()
+	statsPath := filepath.Join(out, "stats.json")
+	cmd := exec.Command(
+		python,
+		filepath.Join(root, "scripts", "prepare_wordlist.py"),
+		filepath.Join(root, "references", "top1000_file.txt"),
+		filepath.Join(out, "discovery.txt"),
+		"--excluded-output", filepath.Join(out, "excluded.txt"),
+		"--stats-output", statsPath,
+	)
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("执行候选过滤器: %v\n%s", err, output)
+	}
+
+	data, err := os.ReadFile(statsPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stats struct {
+		SourceEntries       int    `json:"source_entries"`
+		DiscoveryCandidates int    `json:"discovery_candidates"`
+		ExcludedTotal       int    `json:"excluded_total"`
+		SourceSHA256        string `json:"source_sha256"`
+	}
+	if err := json.Unmarshal(data, &stats); err != nil {
+		t.Fatalf("过滤统计不是有效 JSON: %v", err)
+	}
+	if stats.SourceEntries != 2694 || stats.DiscoveryCandidates != 2464 || stats.ExcludedTotal != 230 {
+		t.Fatalf("过滤统计不符合预期：%+v", stats)
+	}
+	if stats.SourceSHA256 != "82f38ce03c127821a03dff4f9681e8181421a211910bf622902edf53f58aafab" {
+		t.Fatalf("过滤源哈希错误：%s", stats.SourceSHA256)
+	}
+
+	data, err = os.ReadFile(filepath.Join(out, "discovery.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	candidates := strings.Split(strings.TrimSpace(string(data)), "\n")
+	seen := make(map[string]bool, len(candidates))
+	for _, candidate := range candidates {
+		if seen[candidate] {
+			t.Errorf("重复候选：%q", candidate)
+		}
+		seen[candidate] = true
+		if strings.Contains(candidate, "?") {
+			t.Errorf("发现候选仍包含查询或利用参数：%q", candidate)
+		}
+	}
+	for _, required := range []string{".env", ".git/HEAD", "health", "swagger-ui.html"} {
+		if !seen[required] {
+			t.Errorf("只读发现候选被错误排除：%q", required)
+		}
+	}
+	if seen["actuator/shutdown"] {
+		t.Error("主动关机端点不应进入只读发现候选")
 	}
 }

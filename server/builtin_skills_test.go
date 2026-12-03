@@ -120,3 +120,43 @@ func TestWebContentDiscoveryWordlistFilter(t *testing.T) {
 		t.Error("主动关机端点不应进入只读发现候选")
 	}
 }
+
+func TestProxyToolBootstrapSkill(t *testing.T) {
+	root := filepath.Join("..", "skills", "proxy-tool-bootstrap")
+	reg, err := skill.LoadDir(filepath.Dir(root))
+	if err != nil {
+		t.Fatalf("加载内置 skills: %v", err)
+	}
+	sk, ok := reg.Get("proxy-tool-bootstrap")
+	if !ok {
+		t.Fatal("proxy-tool-bootstrap 未注册")
+	}
+	if filepath.Base(sk.Dir) != "proxy-tool-bootstrap" {
+		t.Fatalf("Skill 目录键 = %q", sk.Dir)
+	}
+	for _, want := range []string{"403", "SOCKS5", "OOB"} {
+		if !strings.Contains(sk.Description, want) && !strings.Contains(sk.Instructions, want) {
+			t.Errorf("Skill 缺少 %q 说明", want)
+		}
+	}
+	// 授权与取证红线必须留在指令里：改系统代理、凭据经公共代理、代理错误页当证据。
+	for _, required := range []string{
+		"record_fact",
+		"insert_assets",
+		"report_finding",
+		"add_task_hint",
+		"系统代理",
+		"公共免费代理",
+		"代理插入的页面",
+		"traffic_refs",
+	} {
+		if !strings.Contains(sk.Instructions, required) {
+			t.Errorf("Skill 说明缺少 %q", required)
+		}
+	}
+	for _, forbidden := range []string{"pentest-blackboard", "NoSecAI"} {
+		if strings.Contains(sk.Instructions, forbidden) {
+			t.Errorf("Skill 不应引用源仓库残留 %q", forbidden)
+		}
+	}
+}

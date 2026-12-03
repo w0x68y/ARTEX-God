@@ -333,6 +333,8 @@ var builtinSkillVisibility = map[string][]string{
 	"iot-protocols": {"auto", "pentest", "worker"},
 	// ARTEX 投毒后门检测/验证 skill（登录接口 captcha 未授权 RCE）。
 	"artex-auth-rce": {"auto", "pentest", "worker"},
+	// 被 403/429/WAF/超时拦住、目标机缺工具、需 OOB 反连时的换路与自举方法。
+	"proxy-tool-bootstrap": {"auto", "pentest", "worker"},
 }
 
 // seedBuiltinSkillVisibility binds the shipped built-in skills to their default
